@@ -67,7 +67,7 @@
     <javadoc-plugin.version>3.12.0</javadoc-plugin.version>
     <deploy-plugin.version>3.2.0</deploy-plugin.version>
     <central-publishing-plugin.version>0.12.0</central-publishing-plugin.version>
-    <versions-plugin.version>2.19.1</versions-plugin.version>
+    <versions-plugin.version>2.26.0</versions-plugin.version>
     <gpg-plugin.version>3.2.8</gpg-plugin.version>
   </properties>
 
