@@ -58,7 +58,7 @@ public class SmppConnectionGroup implements Closeable {
         config.stream()
             .flatMap(conn ->
                 IntStream.range(0, conn.numberOfBinds())
-                    .mapToObj(i -> new SmppConnection(conn, smsMoHandler, smsDrHandler)))
+                    .mapToObj(i -> new SmppConnection(name, conn, smsMoHandler, smsDrHandler)))
             .toList();
     this.clock = clock;
   }

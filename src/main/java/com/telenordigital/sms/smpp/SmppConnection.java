@@ -74,6 +74,7 @@ class SmppConnection implements Closeable {
   private static final int MAX_SMPP_FRAME_LENGTH = 64 * 1024; // 64K based on the spec
 
   private OutboundPduHandler outboundPduHandler;
+  final String name;
   final SmppConnectionConfig config;
   private final MultiThreadIoEventLoopGroup group;
   private final Bootstrap bootstrap;
@@ -85,9 +86,11 @@ class SmppConnection implements Closeable {
   private String remoteSystemId;
 
   SmppConnection(
+      final String name,
       final SmppConnectionConfig config,
       final Function<SmppSmsMo, CompletableFuture<Void>> moHandler,
       final Function<SmppDeliveryReceipt, CompletableFuture<Void>> drHandler) {
+    this.name = name;
     this.config = config;
     group =
         new MultiThreadIoEventLoopGroup(
