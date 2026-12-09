@@ -3,7 +3,7 @@ updates:
   - package-ecosystem: "maven"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
     reviewers:
       - "agavrilov76"
       - "madsholden"
@@ -14,3 +14,14 @@ updates:
         update-types:
           - "minor"
           - "patch"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    reviewers:
+      - "agavrilov76"
+      - "madsholden"
+    groups:
+      actions:
+        patterns:
+          - "*"
