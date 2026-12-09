@@ -56,7 +56,7 @@
     <awaitility.version>4.3.0</awaitility.version>
     <logback.version>1.5.21</logback.version>
     <mockito.version>5.20.0</mockito.version>
-    <assertj.version>3.27.6</assertj.version>
+    <assertj.version>3.27.7</assertj.version>
     <!-- plugins -->
     <compiler-plugin.version>3.14.1</compiler-plugin.version>
     <enforcer-plugin.version>3.6.2</enforcer-plugin.version>
