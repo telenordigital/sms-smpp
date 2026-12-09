@@ -7,18 +7,24 @@ on:
     branches: [ master ]
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # Every master commit keeps its result, so it is clear which one is safe to tag.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up JDK
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           java-version: 25
           distribution: temurin
+          cache: maven
 
       - name: Set up Maven
         uses: stCarolas/setup-maven@v5.1
@@ -27,6 +33,5 @@ jobs:
 
       - name: Run build
         run: >
-          mvn -ntp clean license:check-file-header -Dlicense.failOnMissingHeader=true enforcer:enforce package
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
+          mvn -B -ntp clean license:check-file-header -Dlicense.failOnMissingHeader=true enforcer:enforce package
+          javadoc:jar source:jar-no-fork

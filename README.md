@@ -29,14 +29,15 @@ more details.
 
 ## Release
 
-Run Maven release plugin and accept suggested version updates.
+Push a tag with the release version:
 
-    > mvn release:prepare
+```bash
+git tag v2.0.0
+git push origin v2.0.0
+```
 
-Once it is done, go to [Releases](https://github.com/telenordigital/sms-smpp/releases) and create a
-new release. This [action](.github/workflows/publish.yaml) will automatically build and upload the
-artifacts to the Maven central. Note: it can take up to an hour for the new release to become
-visible
+The [release workflow](.github/workflows/release.yml) builds, signs and publishes the artifacts to Maven Central, then creates the GitHub release.
+The tag must look like `v1.2.3`; the version in `pom.xml` is only used for local builds.
 
 ## License
 
