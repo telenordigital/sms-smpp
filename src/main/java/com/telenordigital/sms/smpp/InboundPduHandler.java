@@ -201,9 +201,8 @@ class InboundPduHandler extends MessageToMessageDecoder<RequestPdu<?>> {
         ctx.executor()
             .schedule(
                 () -> {
-                  LOG.info(
-                      "No SMS MO received from {} for {}s. Reconnecting {}...",
-                      parent.name,
+                  LOG.warn(
+                      "No SMS MO received for {}s on {}. Reconnecting...",
                       seconds,
                       parent.config.connectionUrl());
                   ctx.channel().close();

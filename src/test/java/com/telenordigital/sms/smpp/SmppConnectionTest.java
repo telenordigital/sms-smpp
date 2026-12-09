@@ -150,7 +150,7 @@ public class SmppConnectionTest {
 
   public void connectionTest(
       final SmppServerExtension smppServer, final SmppConnectionConfig config) throws Exception {
-    try (var connection = new SmppConnection("test", config, moHandler, drHandler)) {
+    try (var connection = new SmppConnection(config, moHandler, drHandler)) {
       waitUntilActive(connection, 4);
       assertThat(connection.isActive()).isTrue();
       assertThat(connection.getRemoteSystemId()).isEqualTo("cloudhopper");
@@ -182,7 +182,7 @@ public class SmppConnectionTest {
 
   @Test
   public void testDeliveryReceipt() throws Exception {
-    try (var connection = new SmppConnection("test", plainConfig, moHandler, drHandler)) {
+    try (var connection = new SmppConnection(plainConfig, moHandler, drHandler)) {
       await().atMost(2, TimeUnit.SECONDS).until(connection::isActive);
 
       sendDr(true, (byte) 4);
@@ -194,7 +194,7 @@ public class SmppConnectionTest {
 
   @Test
   public void testDeliveryReceiptInvalidStatus() throws Exception {
-    try (var connection = new SmppConnection("test", plainConfig, moHandler, drHandler)) {
+    try (var connection = new SmppConnection(plainConfig, moHandler, drHandler)) {
       await().atMost(2, TimeUnit.SECONDS).until(connection::isActive);
 
       sendDr(true, (byte) 10);
@@ -221,7 +221,7 @@ public class SmppConnectionTest {
 
   @Test
   public void testMo() throws Exception {
-    try (var connection = new SmppConnection("test", plainConfig, moHandler, drHandler)) {
+    try (var connection = new SmppConnection(plainConfig, moHandler, drHandler)) {
       waitUntilActive(connection, 4);
 
       sendMo(true);
@@ -242,7 +242,7 @@ public class SmppConnectionTest {
   public void unableToConnect() throws IOException {
     final var config = new SmppConnectionConfig("localhost", findFreePort(), 1);
 
-    try (var connection = new SmppConnection("test", config, moHandler, drHandler)) {
+    try (var connection = new SmppConnection(config, moHandler, drHandler)) {
       await().atMost(2, TimeUnit.SECONDS).until(() -> !connection.isActive());
     }
   }
@@ -258,7 +258,7 @@ public class SmppConnectionTest {
   }
 
   public void submitSm(final SmppConnectionConfig config) throws Exception {
-    try (var connection = new SmppConnection("test", config, moHandler, drHandler)) {
+    try (var connection = new SmppConnection(config, moHandler, drHandler)) {
       waitUntilActive(connection, 4);
       assertThat(connection.getOpenWindowSlots()).isEqualTo(config.windowSize());
 
@@ -293,7 +293,7 @@ public class SmppConnectionTest {
   }
 
   public void unbind(final SmppConnectionConfig config) throws Exception {
-    try (var connection = new SmppConnection("test", config, moHandler, drHandler)) {
+    try (var connection = new SmppConnection(config, moHandler, drHandler)) {
       waitUntilActive(connection, 4);
       connection.unbind().get(2, TimeUnit.SECONDS);
 
@@ -310,7 +310,7 @@ public class SmppConnectionTest {
   }
 
   private void draining(final Unbinder unbinder) throws Exception {
-    try (var connection = new SmppConnection("test", plainConfig, moHandler, drHandler)) {
+    try (var connection = new SmppConnection(plainConfig, moHandler, drHandler)) {
       waitUntilActive(connection, 4);
 
       final var futures =
@@ -339,7 +339,7 @@ public class SmppConnectionTest {
 
   @Test
   public void connectionLost() {
-    try (var connection = new SmppConnection("test", plainConfig, moHandler, drHandler)) {
+    try (var connection = new SmppConnection(plainConfig, moHandler, drHandler)) {
       waitUntilActive(connection, 4);
       // delay submit_sm on 1000 second on server
       doAnswer(
@@ -384,7 +384,7 @@ public class SmppConnectionTest {
             100,
             false,
             0);
-    try (var connection = new SmppConnection("test", idleConfig, moHandler, drHandler)) {
+    try (var connection = new SmppConnection(idleConfig, moHandler, drHandler)) {
       waitUntilActive(connection, 4);
 
       // wait for 2 idle request
@@ -416,7 +416,7 @@ public class SmppConnectionTest {
             100,
             false,
             0);
-    try (var connection = new SmppConnection("test", idleConfig, moHandler, drHandler)) {
+    try (var connection = new SmppConnection(idleConfig, moHandler, drHandler)) {
       waitUntilActive(connection, 4);
 
       // block any response
@@ -447,7 +447,7 @@ public class SmppConnectionTest {
   @Test
   public void reconnectsWithoutMo() {
     try (var connection =
-        new SmppConnection("test", moInactivityReconnectConfig(1), moHandler, drHandler)) {
+        new SmppConnection(moInactivityReconnectConfig(1), moHandler, drHandler)) {
       waitUntilActive(connection, 4);
 
       await().atMost(3, TimeUnit.SECONDS).until(() -> !connection.isActive());
@@ -458,7 +458,7 @@ public class SmppConnectionTest {
   @Test
   public void reconnectsWithOnlyDeliveryReceipts() {
     try (var connection =
-        new SmppConnection("test", moInactivityReconnectConfig(1), moHandler, drHandler)) {
+        new SmppConnection(moInactivityReconnectConfig(1), moHandler, drHandler)) {
       waitUntilActive(connection, 4);
 
       sendDr(true, (byte) 2);
@@ -472,7 +472,7 @@ public class SmppConnectionTest {
   public void noReconnectWhileMoArrives() {
     final var moSender = Executors.newSingleThreadScheduledExecutor();
     try (var connection =
-        new SmppConnection("test", moInactivityReconnectConfig(2), moHandler, drHandler)) {
+        new SmppConnection(moInactivityReconnectConfig(2), moHandler, drHandler)) {
       waitUntilActive(connection, 4);
 
       moSender.scheduleAtFixedRate(() -> sendMo(true), 0, 500, TimeUnit.MILLISECONDS);
@@ -510,7 +510,6 @@ public class SmppConnectionTest {
     final var counter = new AtomicInteger();
     try (var connection =
         new SmppConnection(
-            "test",
             plainConfig,
             // slowing down processing of requests
             mo ->
@@ -596,7 +595,7 @@ public class SmppConnectionTest {
 
   @Test
   public void unexpectedResponse() throws Exception {
-    try (var connection = new SmppConnection("test", plainConfig, moHandler, drHandler)) {
+    try (var connection = new SmppConnection(plainConfig, moHandler, drHandler)) {
       waitUntilActive(connection, 4);
 
       // unexpected command should not break things
@@ -631,7 +630,7 @@ public class SmppConnectionTest {
             2,
             false,
             0);
-    try (var connection = new SmppConnection("test", smallWindow, moHandler, drHandler)) {
+    try (var connection = new SmppConnection(smallWindow, moHandler, drHandler)) {
       waitUntilActive(connection, 4);
 
       // make enquire link to be slow
@@ -686,7 +685,7 @@ public class SmppConnectionTest {
             100,
             false,
             0);
-    try (var connection = new SmppConnection("test", lowTimeout, moHandler, drHandler)) {
+    try (var connection = new SmppConnection(lowTimeout, moHandler, drHandler)) {
       waitUntilActive(connection, 4);
 
       // send a fake sequence number every second time to avoid idle timeout
@@ -753,7 +752,6 @@ public class SmppConnectionTest {
 
     try (var connection =
         new SmppConnection(
-            "test",
             shortTimeout,
             // slowing down processing of requests
             mo ->
@@ -801,14 +799,14 @@ public class SmppConnectionTest {
             false,
             0);
 
-    try (var connection = new SmppConnection("test", badPasswordConfig, moHandler, drHandler)) {
+    try (var connection = new SmppConnection(badPasswordConfig, moHandler, drHandler)) {
       waitUntilActive(connection, 4);
     }
   }
 
   @Test
   public void reconnect() throws Exception {
-    try (var connection = new SmppConnection("test", plainConfig, moHandler, drHandler)) {
+    try (var connection = new SmppConnection(plainConfig, moHandler, drHandler)) {
       waitUntilActive(connection, 4);
       // drop all the sessions
       plainServer.disconnectAll();
