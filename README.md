@@ -29,15 +29,16 @@ more details.
 
 ## Release
 
-Push a tag with the release version:
+From an up-to-date master, run:
 
 ```bash
-git tag v2.0.0
-git push origin v2.0.0
+./release.sh          # or ./release.sh 2.1.0
 ```
 
+It suggests the next version, asks for confirmation, then tags master and pushes the tag.
+
 The [release workflow](.github/workflows/release.yml) builds, signs and publishes the artifacts to Maven Central, then creates the GitHub release.
-The tag must look like `v1.2.3`; the version in `pom.xml` is only used for local builds.
+To start a new major or minor version, set it in `pom.xml`, for example `2.1.0-SNAPSHOT`; the script then suggests it.
 
 ## License
 
