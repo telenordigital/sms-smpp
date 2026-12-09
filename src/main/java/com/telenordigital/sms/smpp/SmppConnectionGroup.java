@@ -56,10 +56,9 @@ public class SmppConnectionGroup implements Closeable {
     this.name = name;
     connections =
         config.stream()
-            .flatMap(
-                conn ->
-                    IntStream.range(0, conn.numberOfBinds())
-                        .mapToObj(i -> new SmppConnection(conn, smsMoHandler, smsDrHandler)))
+            .flatMap(conn ->
+                IntStream.range(0, conn.numberOfBinds())
+                    .mapToObj(i -> new SmppConnection(conn, smsMoHandler, smsDrHandler)))
             .toList();
     this.clock = clock;
   }
@@ -75,14 +74,13 @@ public class SmppConnectionGroup implements Closeable {
 
   public CompletableFuture<SmppResponse> submit(final SmppSmsMt sms) {
     return trySubmit(sms)
-        .thenCompose(
-            r -> {
-              if (r.result() == SmppResultCode.RETRIABLE_ERROR) {
-                LOG.info("SubmitSm failed with a retriable error. Retrying once: {}", r);
-                return trySubmit(sms);
-              }
-              return CompletableFuture.completedFuture(r);
-            });
+        .thenCompose(r -> {
+          if (r.result() == SmppResultCode.RETRIABLE_ERROR) {
+            LOG.info("SubmitSm failed with a retriable error. Retrying once: {}", r);
+            return trySubmit(sms);
+          }
+          return CompletableFuture.completedFuture(r);
+        });
   }
 
   private CompletableFuture<SmppResponse> trySubmit(final SmppSmsMt sms) {
@@ -91,10 +89,9 @@ public class SmppConnectionGroup implements Closeable {
     return activeConnections.stream()
         .max(Comparator.comparing(SmppConnection::getOpenWindowSlots))
         .map(conn -> submitInternal(conn, sms))
-        .orElseGet(
-            () ->
-                CompletableFuture.completedFuture(
-                    SmppResponse.routeDown("No active connections", info())));
+        .orElseGet(() ->
+            CompletableFuture.completedFuture(
+                SmppResponse.routeDown("No active connections", info())));
   }
 
   private CompletableFuture<SmppResponse> submitInternal(
@@ -113,11 +110,10 @@ public class SmppConnectionGroup implements Closeable {
     final List<CompletableFuture<SubmitSmResp>> resps = pduList.stream().map(conn::submit).toList();
 
     return CompletableFuture.allOf(resps.toArray(new CompletableFuture<?>[0]))
-        .thenApply(
-            v -> {
-              final var responses = resps.stream().map(CompletableFuture::join).toList();
-              return mergeStatuses(responses, details);
-            })
+        .thenApply(v -> {
+          final var responses = resps.stream().map(CompletableFuture::join).toList();
+          return mergeStatuses(responses, details);
+        })
         .exceptionally(e -> SmppResponse.retriableError(e.getMessage(), details));
   }
 

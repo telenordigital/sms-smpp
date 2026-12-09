@@ -61,9 +61,8 @@ class InboundPduHandler extends MessageToMessageDecoder<RequestPdu<?>> {
           .stateChange(SmppState.DRAINING_OUTBOUND)
           // stop accepting deliver_sm, wait outstanding to complete
           .thenCompose(v -> parent.stateChange(SmppState.DRAINING_INBOUND))
-          .thenApply(
-              v ->
-                  ctx.writeAndFlush(msg.createResponse()).addListener(ChannelFutureListener.CLOSE));
+          .thenApply(v ->
+              ctx.writeAndFlush(msg.createResponse()).addListener(ChannelFutureListener.CLOSE));
     } else if (msg instanceof EnquireLink) {
       ctx.writeAndFlush(msg.createResponse());
 
@@ -89,27 +88,24 @@ class InboundPduHandler extends MessageToMessageDecoder<RequestPdu<?>> {
     if (deliverSm.isDeliveryReceipt()) {
       future =
           SmppMapping.mapDeliverSm(deliverSm.state())
-              .map(
-                  s ->
-                      new SmppDeliveryReceipt(
-                          deliverSm.receiptedMsgId(),
-                          s,
-                          deliverSm.networkCode(),
-                          deliverSm.srcSubAddress()))
-              .map(
-                  dr ->
-                      parent
-                          .drHandler
-                          .apply(dr)
-                          .orTimeout(parent.config.handlerTimeoutSeconds(), TimeUnit.SECONDS)
-                          .thenApply(i -> handleSuccess(ctx, deliverSm))
-                          .exceptionally(e -> handleException(e, ctx, deliverSm)))
-              .orElseGet(
-                  () -> {
-                    final var e = new SmppException("Unknown deliver_sm state");
-                    handleException(e, ctx, deliverSm);
-                    return CompletableFuture.failedFuture(e);
-                  });
+              .map(s ->
+                  new SmppDeliveryReceipt(
+                      deliverSm.receiptedMsgId(),
+                      s,
+                      deliverSm.networkCode(),
+                      deliverSm.srcSubAddress()))
+              .map(dr ->
+                  parent
+                      .drHandler
+                      .apply(dr)
+                      .orTimeout(parent.config.handlerTimeoutSeconds(), TimeUnit.SECONDS)
+                      .thenApply(i -> handleSuccess(ctx, deliverSm))
+                      .exceptionally(e -> handleException(e, ctx, deliverSm)))
+              .orElseGet(() -> {
+                final var e = new SmppException("Unknown deliver_sm state");
+                handleException(e, ctx, deliverSm);
+                return CompletableFuture.failedFuture(e);
+              });
     } else {
       final var mo =
           new SmppSmsMo(

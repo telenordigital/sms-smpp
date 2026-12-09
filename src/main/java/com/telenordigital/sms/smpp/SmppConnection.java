@@ -131,13 +131,12 @@ class SmppConnection implements Closeable {
     @Override
     public void channelActive(final ChannelHandlerContext ctx) {
       ctx.writeAndFlush(new RequestResponse<>(createBind()))
-          .addListener(
-              future -> {
-                if (!future.isSuccess()) {
-                  LOG.warn("Error sending bind", future.cause());
-                  ctx.close();
-                }
-              });
+          .addListener(future -> {
+            if (!future.isSuccess()) {
+              LOG.warn("Error sending bind", future.cause());
+              ctx.close();
+            }
+          });
     }
 
     @Override
