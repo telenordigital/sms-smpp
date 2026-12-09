@@ -71,7 +71,8 @@ public class SmppConnectionTester {
                 : null,
             false,
             10,
-            false);
+            false,
+            0);
 
     try (var group =
         new SmppConnectionGroup(

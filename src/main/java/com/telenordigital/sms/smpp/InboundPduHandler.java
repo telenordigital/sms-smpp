@@ -28,6 +28,7 @@ import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelFutureListener;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.MessageToMessageDecoder;
+import io.netty.util.concurrent.ScheduledFuture;
 import java.lang.invoke.MethodHandles;
 import java.util.HashMap;
 import java.util.List;
@@ -44,6 +45,7 @@ class InboundPduHandler extends MessageToMessageDecoder<RequestPdu<?>> {
   private final SmppConnection parent;
 
   private CompletableFuture<Void> drainingFuture;
+  private ScheduledFuture<?> moInactivityReconnect;
   private final Map<DeliverSm, CompletableFuture<ChannelFuture>> futures = new HashMap<>();
 
   InboundPduHandler(final SmppConnection parent) {
@@ -67,6 +69,10 @@ class InboundPduHandler extends MessageToMessageDecoder<RequestPdu<?>> {
       ctx.writeAndFlush(msg.createResponse());
 
     } else if (msg instanceof DeliverSm deliverSm) {
+      if (!deliverSm.isDeliveryReceipt()) {
+        scheduleMoInactivityReconnect(ctx);
+      }
+
       if (drainingFuture != null) {
         LOG.warn("Receiving deliver_sm in DRAINING mode: {}", deliverSm);
         // reply with error
@@ -170,5 +176,44 @@ class InboundPduHandler extends MessageToMessageDecoder<RequestPdu<?>> {
     }
 
     super.userEventTriggered(ctx, evt);
+  }
+
+  @Override
+  public void channelActive(final ChannelHandlerContext ctx) throws Exception {
+    scheduleMoInactivityReconnect(ctx);
+    super.channelActive(ctx);
+  }
+
+  @Override
+  public void channelInactive(final ChannelHandlerContext ctx) throws Exception {
+    cancelMoInactivityReconnect();
+    super.channelInactive(ctx);
+  }
+
+  private void scheduleMoInactivityReconnect(final ChannelHandlerContext ctx) {
+    final var seconds = parent.config.moInactivityReconnectSeconds();
+    if (seconds <= 0) {
+      return;
+    }
+
+    cancelMoInactivityReconnect();
+    moInactivityReconnect =
+        ctx.executor()
+            .schedule(
+                () -> {
+                  LOG.warn(
+                      "No SMS MO received for {}s on {}. Reconnecting...",
+                      seconds,
+                      parent.config.connectionUrl());
+                  ctx.channel().close();
+                },
+                seconds,
+                TimeUnit.SECONDS);
+  }
+
+  private void cancelMoInactivityReconnect() {
+    if (moInactivityReconnect != null) {
+      moInactivityReconnect.cancel(false);
+    }
   }
 }

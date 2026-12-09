@@ -44,7 +44,10 @@ public record SmppConnectionConfig(
     TlsConfig tls,
     boolean splitWithUdh,
     int windowSize,
-    boolean useNetworkSpecificTonForShortCode) {
+    boolean useNetworkSpecificTonForShortCode,
+    // reconnects if no SMS MO has been received, for sessions that stay bound but stop
+    // delivering; must exceed the longest normal gap between MOs; 0 disables
+    int moInactivityReconnectSeconds) {
 
   public SmppConnectionConfig(String host, int port, int reconnectTimeSeconds, int numberOfBinds) {
     this(
@@ -64,7 +67,8 @@ public record SmppConnectionConfig(
         null,
         false,
         100,
-        false);
+        false,
+        0);
   }
 
   public enum SslProvider {
