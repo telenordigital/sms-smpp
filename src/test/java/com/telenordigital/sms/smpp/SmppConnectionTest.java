@@ -262,18 +262,17 @@ public class SmppConnectionTest {
       // mix sync and async requests
       final var futures =
           IntStream.range(0, 20)
-              .mapToObj(
-                  i -> {
-                    final var submitSm =
-                        SubmitSm.create(Clock.systemUTC(), "A", "Z", "O" + i, null, false, false)
-                            .get(0);
-                    // sync
-                    assertThat(connection.submit(submitSm).join().commandStatus()).isEqualTo(0);
-                    // async
-                    return connection
-                        .submit(submitSm)
-                        .thenApply(cs -> assertThat(cs.commandStatus()).isEqualTo(0));
-                  })
+              .mapToObj(i -> {
+                final var submitSm =
+                    SubmitSm.create(Clock.systemUTC(), "A", "Z", "O" + i, null, false, false)
+                        .get(0);
+                // sync
+                assertThat(connection.submit(submitSm).join().commandStatus()).isEqualTo(0);
+                // async
+                return connection
+                    .submit(submitSm)
+                    .thenApply(cs -> assertThat(cs.commandStatus()).isEqualTo(0));
+              })
               .toArray(CompletableFuture[]::new);
       // for wait interrupt
       CompletableFuture.allOf(futures).get();
@@ -313,14 +312,12 @@ public class SmppConnectionTest {
 
       final var futures =
           IntStream.range(0, 10)
-              .mapToObj(
-                  i ->
-                      connection
-                          .submit(
-                              SubmitSm.create(
-                                      Clock.systemUTC(), "X", "Y", "Z" + i, null, false, false)
-                                  .get(0))
-                          .thenApply(cs -> assertThat(cs.commandStatus()).isEqualTo(0)))
+              .mapToObj(i ->
+                  connection
+                      .submit(
+                          SubmitSm.create(Clock.systemUTC(), "X", "Y", "Z" + i, null, false, false)
+                              .get(0))
+                      .thenApply(cs -> assertThat(cs.commandStatus()).isEqualTo(0)))
               .toArray(CompletableFuture[]::new);
       unbinder.unbind(connection);
       CompletableFuture.allOf(futures).get();
@@ -430,10 +427,9 @@ public class SmppConnectionTest {
           connection.submit(
               SubmitSm.create(Clock.systemUTC(), "1", "2", "3", null, false, false).get(0));
       // simulate resubmission
-      future.whenComplete(
-          (x, e) ->
-              connection.submit(
-                  SubmitSm.create(Clock.systemUTC(), "4", "5", "6", null, false, false).get(0)));
+      future.whenComplete((x, e) ->
+          connection.submit(
+              SubmitSm.create(Clock.systemUTC(), "4", "5", "6", null, false, false).get(0)));
       assertThatThrownBy(future::get)
           .hasMessage("com.telenordigital.sms.smpp.SmppException: Connection lost");
 
@@ -452,19 +448,17 @@ public class SmppConnectionTest {
             mo ->
                 moHandler
                     .apply(mo)
-                    .thenRunAsync(
-                        () -> {
-                          sleepUninterruptibly(2_000);
-                          counter.incrementAndGet();
-                        }),
+                    .thenRunAsync(() -> {
+                      sleepUninterruptibly(2_000);
+                      counter.incrementAndGet();
+                    }),
             dr ->
                 drHandler
                     .apply(dr)
-                    .thenRunAsync(
-                        () -> {
-                          sleepUninterruptibly(2_000);
-                          counter.incrementAndGet();
-                        }))) {
+                    .thenRunAsync(() -> {
+                      sleepUninterruptibly(2_000);
+                      counter.incrementAndGet();
+                    }))) {
       waitUntilActive(connection, 4);
 
       IntStream.range(0, 4).forEach(i -> sendMo(false));
@@ -475,11 +469,9 @@ public class SmppConnectionTest {
 
       final var sms =
           IntStream.range(0, 10)
-              .mapToObj(
-                  i ->
-                      connection.submit(
-                          SubmitSm.create(Clock.systemUTC(), "A", "Z", "O", null, false, false)
-                              .get(0)))
+              .mapToObj(i ->
+                  connection.submit(
+                      SubmitSm.create(Clock.systemUTC(), "A", "Z", "O", null, false, false).get(0)))
               .toArray(CompletableFuture[]::new);
 
       // calling unbind which will wait until it is down
@@ -597,10 +589,9 @@ public class SmppConnectionTest {
 
       assertThat(Arrays.stream(futures).filter(CompletableFuture::isCompletedExceptionally))
           .hasSize(10 - counter.get())
-          .allSatisfy(
-              f ->
-                  assertThatThrownBy(f::join)
-                      .hasMessage("com.telenordigital.sms.smpp.SmppException: Window is full"));
+          .allSatisfy(f ->
+              assertThatThrownBy(f::join)
+                  .hasMessage("com.telenordigital.sms.smpp.SmppException: Window is full"));
     }
   }
 
@@ -645,27 +636,25 @@ public class SmppConnectionTest {
 
       final var futures =
           IntStream.range(0, 30)
-              .mapToObj(
-                  i -> {
-                    try {
-                      Thread.sleep(100);
-                    } catch (final InterruptedException e) {
-                      Thread.currentThread().interrupt();
-                      throw new IllegalStateException(e);
-                    }
-                    return connection.enquireLink();
-                  })
+              .mapToObj(i -> {
+                try {
+                  Thread.sleep(100);
+                } catch (final InterruptedException e) {
+                  Thread.currentThread().interrupt();
+                  throw new IllegalStateException(e);
+                }
+                return connection.enquireLink();
+              })
               .toArray(CompletableFuture[]::new);
 
       CompletableFuture.allOf(futures).exceptionally(e -> null).join();
 
       // at least on of the request should have been expired
       assertThat(Arrays.stream(futures).filter(CompletableFuture::isCompletedExceptionally))
-          .anySatisfy(
-              f ->
-                  assertThatThrownBy(f::join)
-                      .hasMessage(
-                          "com.telenordigital.sms.smpp.SmppException: Request expired. No response received in 2s"));
+          .anySatisfy(f ->
+              assertThatThrownBy(f::join)
+                  .hasMessage(
+                      "com.telenordigital.sms.smpp.SmppException: Request expired. No response received in 2s"));
     }
   }
 
@@ -698,10 +687,9 @@ public class SmppConnectionTest {
             mo ->
                 moHandler
                     .apply(mo)
-                    .thenRunAsync(
-                        () -> {
-                          sleepUninterruptibly(100_000);
-                        }),
+                    .thenRunAsync(() -> {
+                      sleepUninterruptibly(100_000);
+                    }),
             drHandler)) {
       waitUntilActive(connection, 4);
       final var serverSession = plainServer.getFirstSession();

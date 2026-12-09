@@ -53,20 +53,19 @@ class OutboundPduHandler extends MessageToMessageCodec<ResponsePdu, RequestRespo
   private void removeExpired(final ChannelHandlerContext ctx) {
     window
         .entrySet()
-        .removeIf(
-            entry -> {
-              final var rr = entry.getValue();
-              final var age = System.currentTimeMillis() - rr.startedTimeMillis();
+        .removeIf(entry -> {
+          final var rr = entry.getValue();
+          final var age = System.currentTimeMillis() - rr.startedTimeMillis();
 
-              if (age > timeoutSeconds * 1_000L) {
-                LOG.warn("Entry expired: {}", entry);
-                rr.completeExceptionally(
-                    ctx, "Request expired. No response received in " + timeoutSeconds + "s");
-                return true;
-              }
+          if (age > timeoutSeconds * 1_000L) {
+            LOG.warn("Entry expired: {}", entry);
+            rr.completeExceptionally(
+                ctx, "Request expired. No response received in " + timeoutSeconds + "s");
+            return true;
+          }
 
-              return false;
-            });
+          return false;
+        });
   }
 
   int getOpenWindowSlots() {

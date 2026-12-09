@@ -66,10 +66,9 @@ public record DeliverSm(
 
   public String message() {
     return decodeMessage(encodedShortMessage, dataCoding, defaultCharset)
-        .orElseThrow(
-            () ->
-                new IllegalArgumentException(
-                    "Unsupported charset: " + dataCoding + ", message: " + encodedShortMessage));
+        .orElseThrow(() ->
+            new IllegalArgumentException(
+                "Unsupported charset: " + dataCoding + ", message: " + encodedShortMessage));
   }
 
   private static Optional<String> decodeMessage(

@@ -48,11 +48,10 @@ import org.junit.jupiter.api.extension.AfterEachCallback;
 import org.junit.jupiter.api.extension.BeforeAllCallback;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
-import org.junit.jupiter.api.extension.ExtensionContext.Store.CloseableResource;
 
 @SuppressWarnings({"rawtypes", "unchecked", "ConstantConditions"})
 public class SmppServerExtension
-    implements BeforeAllCallback, BeforeEachCallback, AfterEachCallback, CloseableResource {
+    implements BeforeAllCallback, BeforeEachCallback, AfterEachCallback, AutoCloseable {
   public record Session(
       long id,
       BaseBind bind,

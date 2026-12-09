@@ -127,18 +127,17 @@ public record SubmitSm(
       final var messages = splitMessage(encodedShortMessage, maxBytes);
 
       return messages.stream()
-          .map(
-              m ->
-                  new SubmitSm(
-                      0,
-                      Sequencer.next(),
-                      senderAddress,
-                      destination,
-                      validityPeriod,
-                      dataCoding,
-                      messageWithUdh(reference, messages.size(), m.index + 1, m.message),
-                      maxBytes,
-                      true))
+          .map(m ->
+              new SubmitSm(
+                  0,
+                  Sequencer.next(),
+                  senderAddress,
+                  destination,
+                  validityPeriod,
+                  dataCoding,
+                  messageWithUdh(reference, messages.size(), m.index + 1, m.message),
+                  maxBytes,
+                  true))
           .toList();
     }
   }
@@ -150,14 +149,13 @@ public record SubmitSm(
     final int msgCount = 1 + (encodedShortMessage.length / maxBytesExcludingUdh);
 
     return IntStream.range(0, msgCount)
-        .mapToObj(
-            i ->
-                new MessagePart(
-                    i,
-                    Arrays.copyOfRange(
-                        encodedShortMessage,
-                        i * maxBytesExcludingUdh,
-                        Math.min((i + 1) * maxBytesExcludingUdh, encodedShortMessage.length))))
+        .mapToObj(i ->
+            new MessagePart(
+                i,
+                Arrays.copyOfRange(
+                    encodedShortMessage,
+                    i * maxBytesExcludingUdh,
+                    Math.min((i + 1) * maxBytesExcludingUdh, encodedShortMessage.length))))
         .toList();
   }
 
