@@ -27,4 +27,11 @@ package com.telenordigital.sms.smpp;
  * @param srcSubAddress The PLMN, aka the MCC and MNC concatenated
  */
 public record SmppDeliveryReceipt(
-    String messageId, DeliveryState result, String networkCode, String srcSubAddress) {}
+    String messageId,
+    DeliveryState result,
+    String networkCode,
+    String srcSubAddress,
+    String host,
+    int port,
+    String systemId,
+    boolean tls) {}

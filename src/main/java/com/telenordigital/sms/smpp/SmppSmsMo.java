@@ -26,4 +26,8 @@ public record SmppSmsMo(
     String message,
     String longMessageId,
     int part,
-    int numberOfParts) {}
+    int numberOfParts,
+    String host,
+    int port,
+    String systemId,
+    boolean tls) {}

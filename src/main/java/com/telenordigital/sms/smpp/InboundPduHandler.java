@@ -99,7 +99,11 @@ class InboundPduHandler extends MessageToMessageDecoder<RequestPdu<?>> {
                       deliverSm.receiptedMsgId(),
                       s,
                       deliverSm.networkCode(),
-                      deliverSm.srcSubAddress()))
+                      deliverSm.srcSubAddress(),
+                      parent.config.host(),
+                      parent.config.port(),
+                      parent.config.systemId(),
+                      parent.config.tls() != null))
               .map(dr ->
                   parent
                       .drHandler
@@ -120,7 +124,11 @@ class InboundPduHandler extends MessageToMessageDecoder<RequestPdu<?>> {
               deliverSm.message(),
               deliverSm.concatenatedRef(),
               deliverSm.part(),
-              deliverSm.numberOfParts());
+              deliverSm.numberOfParts(),
+              parent.config.host(),
+              parent.config.port(),
+              parent.config.systemId(),
+              parent.config.tls() != null);
       future =
           parent
               .moHandler
